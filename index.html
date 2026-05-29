@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel Mastery · Complete Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07080F;
+  --bg2: #0D0E1A;
+  --bg3: #13152A;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #EEE9FF;
+  --text2: #9B96B8;
+  --text3: #5E5A78;
+  --g: #00E5A0;
+  --g2: #00B87A;
+  --g3: rgba(0,229,160,0.12);
+  --p: #9B8FFF;
+  --p2: #7266E8;
+  --p3: rgba(155,143,255,0.12);
+  --o: #FF7A45;
+  --o2: #E05A20;
+  --o3: rgba(255,122,69,0.12);
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --r: 14px;
+  --r2: 20px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* ── MORPHING BLOBS ── */
+.blob-scene {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+.blob {
+  position: absolute;
+  border-radius: 60% 40% 70% 30% / 50% 60% 40% 70%;
+  filter: blur(80px);
+  opacity: 0.18;
+  animation: morph 12s ease-in-out infinite alternate, drift 20s ease-in-out infinite;
+}
+.blob1 { width: 600px; height: 600px; top: -200px; left: -150px; background: var(--g); animation-delay: 0s; }
+.blob2 { width: 500px; height: 500px; bottom: -100px; right: -100px; background: var(--p); animation-delay: -4s; }
+.blob3 { width: 400px; height: 400px; top: 40%; left: 30%; background: var(--o); opacity: 0.08; animation-delay: -8s; }
+@keyframes morph {
+  0%   { border-radius: 60% 40% 70% 30% / 50% 60% 40% 70%; }
+  33%  { border-radius: 40% 60% 30% 70% / 60% 30% 70% 40%; }
+  66%  { border-radius: 70% 30% 50% 50% / 40% 70% 30% 60%; }
+  100% { border-radius: 30% 70% 60% 40% / 70% 40% 60% 30%; }
+}
+@keyframes drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(60px, -40px) scale(1.05); }
+  66%  { transform: translate(-30px, 60px) scale(0.95); }
+  100% { transform: translate(40px, 20px) scale(1.02); }
+}
+.blob-scene.phase-inter .blob1 { background: var(--p); }
+.blob-scene.phase-inter .blob2 { background: var(--g); }
+.blob-scene.phase-inter .blob3 { background: var(--p); }
+.blob-scene.phase-adv .blob1 { background: var(--o); }
+.blob-scene.phase-adv .blob2 { background: var(--p); }
+.blob-scene.phase-adv .blob3 { background: var(--o); }
+
+/* Noise texture overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px;
+  opacity: 0.5;
+}
+
+/* ── LAYOUT ── */
+.wrap { position: relative; z-index: 2; max-width: 920px; margin: 0 auto; padding: 0 1.5rem; }
+
+/* ── HERO ── */
+.hero {
+  padding: 5rem 0 3rem;
+  text-align: center;
+  position: relative;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--g); margin-bottom: 1.5rem;
+  border: 1px solid rgba(0,229,160,0.25); padding: 5px 14px; border-radius: 20px;
+  background: rgba(0,229,160,0.06);
+  animation: fadeUp 0.8s ease both;
+}
+.hero-eyebrow span { width: 6px; height: 6px; background: var(--g); border-radius: 50%; animation: pulse-g 2s infinite; }
+@keyframes pulse-g { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.4; transform:scale(0.7); } }
+.hero h1 {
+  font-family: var(--font-head);
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.25rem;
+  animation: fadeUp 0.8s 0.1s ease both;
+}
+.hero h1 .accent-g { color: var(--g); }
+.hero h1 .accent-p { color: var(--p); }
+.hero h1 .accent-o { color: var(--o); }
+.hero-sub {
+  font-size: 17px; color: var(--text2); max-width: 520px; margin: 0 auto 2.5rem;
+  font-weight: 300; animation: fadeUp 0.8s 0.2s ease both;
+}
+.hero-stats {
+  display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
+  animation: fadeUp 0.8s 0.3s ease both;
+}
+.hstat { text-align: center; }
+.hstat-n {
+  font-family: var(--font-head); font-size: 2.2rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--text), var(--text2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hstat-l { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-top: 2px; }
+.hero-divider { width: 1px; height: 40px; background: var(--border2); margin: 0 auto 0; align-self: center; }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── PART NAV ── */
+.part-nav {
+  display: flex; gap: 10px; padding: 1.5rem 0 2rem;
+  animation: fadeUp 0.8s 0.4s ease both; flex-wrap: wrap;
+}
+.pnav-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 20px; border-radius: 12px;
+  border: 1px solid var(--border2); background: var(--surface);
+  color: var(--text2); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.25s; font-family: var(--font-body);
+  position: relative; overflow: hidden;
+}
+.pnav-btn::before {
+  content:''; position: absolute; inset:0; opacity:0;
+  transition: opacity 0.25s;
+}
+.pnav-btn:hover { color: var(--text); border-color: var(--border2); }
+.pnav-btn .pnum {
+  width: 22px; height: 22px; border-radius: 6px; display:flex;
+  align-items:center; justify-content:center; font-size:11px; font-weight:700;
+}
+.pnav-btn.active-b { color: var(--g); border-color: rgba(0,229,160,0.4); background: rgba(0,229,160,0.08); }
+.pnav-btn.active-b .pnum { background: rgba(0,229,160,0.2); color: var(--g); }
+.pnav-btn.active-i { color: var(--p); border-color: rgba(155,143,255,0.4); background: rgba(155,143,255,0.08); }
+.pnav-btn.active-i .pnum { background: rgba(155,143,255,0.2); color: var(--p); }
+.pnav-btn.active-a { color: var(--o); border-color: rgba(255,122,69,0.4); background: rgba(255,122,69,0.08); }
+.pnav-btn.active-a .pnum { background: rgba(255,122,69,0.2); color: var(--o); }
+.progress-dot { width: 7px; height: 7px; border-radius: 50%; margin-left: auto; }
+.dot-b { background: var(--g); }
+.dot-i { background: var(--p); }
+.dot-a { background: var(--o); }
+
+/* ── PART HEADER ── */
+.part-header {
+  border-radius: var(--r2); border: 1px solid var(--border);
+  background: var(--surface); padding: 2rem 2.5rem;
+  margin-bottom: 1.5rem; position: relative; overflow: hidden;
+}
+.part-header::before {
+  content:''; position:absolute; top:-60px; right:-60px;
+  width: 200px; height: 200px; border-radius: 50%;
+  filter: blur(60px); opacity: 0.15; pointer-events:none;
+}
+.ph-b::before { background: var(--g); }
+.ph-i::before { background: var(--p); }
+.ph-a::before { background: var(--o); }
+.ph-tag {
+  display: inline-block; font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+}
+.tag-b { background: rgba(0,229,160,0.12); color: var(--g); border: 1px solid rgba(0,229,160,0.25); }
+.tag-i { background: rgba(155,143,255,0.12); color: var(--p); border: 1px solid rgba(155,143,255,0.25); }
+.tag-a { background: rgba(255,122,69,0.12); color: var(--o); border: 1px solid rgba(255,122,69,0.25); }
+.part-header h2 { font-family: var(--font-head); font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+.part-header .ph-sub { color: var(--text2); font-size: 13px; margin-bottom: 1.25rem; }
+.ph-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.ph-card {
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 14px;
+}
+.ph-card-l { font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text3); }
+.ph-card-v { font-family: var(--font-head); font-size: 15px; font-weight: 600; color: var(--text); margin-top: 3px; }
+.ph-desc { font-size: 13px; color: var(--text2); margin-top: 1rem; line-height: 1.6; padding-top: 1rem; border-top: 1px solid var(--border); }
+
+/* ── VIDEO CARDS ── */
+.vcard {
+  border-radius: var(--r2); border: 1px solid var(--border);
+  background: var(--surface); margin-bottom: 10px;
+  overflow: hidden; transition: border-color 0.2s;
+}
+.vcard:hover { border-color: var(--border2); }
+.vcard-head {
+  padding: 16px 20px; cursor: pointer; display: flex;
+  align-items: flex-start; gap: 14px;
+}
+.vcard-head:hover { background: rgba(255,255,255,0.02); }
+.vid-num {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 13px; font-weight: 700;
+}
+.num-b { background: rgba(0,229,160,0.12); color: var(--g); }
+.num-i { background: rgba(155,143,255,0.12); color: var(--p); }
+.num-a { background: rgba(255,122,69,0.12); color: var(--o); }
+.vcard-meta { flex: 1; min-width: 0; }
+.vm-ep { font-family: var(--font-mono); font-size: 10px; color: var(--text3); letter-spacing: 0.06em; margin-bottom: 3px; }
+.vm-title { font-family: var(--font-head); font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
+.vm-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.pill {
+  font-family: var(--font-mono); font-size: 10px; padding: 2px 8px;
+  border-radius: 4px; background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border); color: var(--text2);
+}
+.pill-fm { background: rgba(255,200,80,0.08); border-color: rgba(255,200,80,0.2); color: #FFD166; }
+.vcard-arrow {
+  flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--text3); transition: transform 0.25s, background 0.2s;
+  margin-top: 6px;
+}
+.vcard-arrow.open { transform: rotate(180deg); background: var(--surface2); }
+
+/* ── VIDEO BODY ── */
+.vcard-body { display: none; border-top: 1px solid var(--border); }
+.vcard-body.open { display: block; animation: expandIn 0.2s ease; }
+@keyframes expandIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+
+.func-bar { padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 5px; border-bottom: 1px solid var(--border); }
+.func-tag {
+  font-family: var(--font-mono); font-size: 11px; padding: 3px 9px;
+  border-radius: 5px; border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text2); background: rgba(255,255,255,0.03);
+}
+
+.vbody-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; }
+@media (max-width: 620px) { .vbody-grid { grid-template-columns: 1fr; } }
+.vb-col { padding: 18px 20px; }
+.vb-col + .vb-col { border-left: 1px solid var(--border); }
+.vcol-head {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--text3); margin-bottom: 12px;
+}
+
+/* Topics */
+.topic-group { margin-bottom: 14px; }
+.tg-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text3); padding-bottom: 5px; border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.topic-row { display: flex; gap: 8px; padding: 4px 0; font-size: 13px; color: var(--text2); align-items: flex-start; }
+.ts-tag { font-family: var(--font-mono); font-size: 10px; color: var(--text3); flex-shrink:0; width: 40px; padding-top: 2px; }
+.t-dot { width: 5px; height: 5px; border-radius: 50%; margin-top: 7px; flex-shrink:0; }
+.dot-bg { background: var(--g); }
+.dot-ig { background: var(--p); }
+.dot-ag { background: var(--o); }
+
+/* Outcomes */
+.outcome-row { display: flex; gap: 8px; padding: 5px 0; font-size: 13px; color: var(--text2); }
+.ok { font-size: 12px; padding-top: 2px; }
+.ok-b { color: var(--g); }
+.ok-i { color: var(--p); }
+.ok-a { color: var(--o); }
+
+/* Case study */
+.cs-box {
+  margin: 0 20px 18px; border-radius: 12px; padding: 16px 18px;
+  border: 1px solid;
+}
+.cs-b { background: rgba(0,229,160,0.06); border-color: rgba(0,229,160,0.18); }
+.cs-i { background: rgba(155,143,255,0.06); border-color: rgba(155,143,255,0.18); }
+.cs-a { background: rgba(255,122,69,0.06); border-color: rgba(255,122,69,0.18); }
+.cs-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cs-ico { font-size: 16px; }
+.cs-label-txt {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.csl-b { color: var(--g); }
+.csl-i { color: var(--p); }
+.csl-a { color: var(--o); }
+.cs-title { font-family: var(--font-head); font-size: 14px; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+.cs-scenario { font-size: 12px; color: var(--text2); margin-bottom: 10px; line-height: 1.5; }
+.cs-steps { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.cs-step { display: flex; gap: 8px; font-size: 12px; color: var(--text2); align-items: flex-start; }
+.cs-step-n {
+  width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 10px; font-weight: 700; margin-top: 1px;
+}
+.sn-b { background: rgba(0,229,160,0.2); color: var(--g); }
+.sn-i { background: rgba(155,143,255,0.2); color: var(--p); }
+.sn-a { background: rgba(255,122,69,0.2); color: var(--o); }
+.cs-step-t { line-height: 1.45; }
+
+/* FM Banner */
+.fm-box {
+  margin: 0 20px 14px; border-radius: 10px; padding: 12px 16px;
+  background: rgba(255,209,102,0.06); border: 1px solid rgba(255,209,102,0.18);
+  display: flex; gap: 10px;
+}
+.fm-box-icon { font-size: 18px; flex-shrink: 0; }
+.fm-box-t { font-size: 12px; color: #C8A84B; line-height: 1.5; }
+.fm-box-title { font-weight: 600; font-size: 13px; color: #FFD166; margin-bottom: 3px; }
+
+/* ── SECTION TOGGLE ── */
+.section { display: none; }
+.section.active { display: block; animation: fadeUp 0.35s ease; }
+
+/* ── FOOTER ── */
+.footer-area {
+  border-top: 1px solid var(--border); margin-top: 4rem; padding: 2rem 0;
+  text-align: center; color: var(--text3); font-size: 12px;
+  font-family: var(--font-mono); letter-spacing: 0.05em;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── PROGRESS RING ── */
+.ring-wrap { display: flex; justify-content: center; gap: 20px; margin: 2.5rem 0 1rem; }
+.ring-item { text-align: center; }
+.ring-label { font-size: 11px; color: var(--text3); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+.ring-svg { transition: all 0.4s; }
+
+/* GLOW LINE */
+.glow-line {
+  height: 1px; margin: 0.5rem 0 1.5rem;
+  background: linear-gradient(90deg, transparent, var(--g), transparent);
+  opacity: 0.3;
+}
+.glow-line-i { background: linear-gradient(90deg, transparent, var(--p), transparent); }
+.glow-line-a { background: linear-gradient(90deg, transparent, var(--o), transparent); }
+</style>
+</head>
+<body>
+<div class="blob-scene" id="blobScene">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow"><span></span> YouTube Course Series · Data Analytics</div>
+    <h1>
+      Excel<br>
+      <span class="accent-g">Basics</span> ·
+      <span class="accent-p">Intermediate</span> ·
+      <span class="accent-o">Advanced</span>
+    </h1>
+    <p class="hero-sub">A complete structured roadmap from zero to financial modelling expert — with real-world case studies in every video.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-n">33+</div><div class="hstat-l">Total Videos</div></div>
+      <div class="hero-divider"></div>
+      <div class="hstat"><div class="hstat-n">3</div><div class="hstat-l">Course Parts</div></div>
+      <div class="hero-divider"></div>
+      <div class="hstat"><div class="hstat-n">10+</div><div class="hstat-l">Case Studies</div></div>
+      <div class="hero-divider"></div>
+      <div class="hstat"><div class="hstat-n">40h+</div><div class="hstat-l">Content</div></div>
+    </div>
+  </div>
+
+  <!-- PART NAV -->
+  <div class="part-nav">
+    <button class="pnav-btn active-b" onclick="showPart('b')">
+      <div class="pnum">1</div>
+      Basics · Videos 1–12
+      <div class="progress-dot dot-b"></div>
+    </button>
+    <button class="pnav-btn" onclick="showPart('i')">
+      <div class="pnum">2</div>
+      Intermediate · Videos 13–22
+      <div class="progress-dot dot-i"></div>
+    </button>
+    <button class="pnav-btn" onclick="showPart('a')">
+      <div class="pnum">3</div>
+      Advanced · Videos 23–33
+      <div class="progress-dot dot-a"></div>
+    </button>
+  </div>
+
+  <!-- ══════════════════ BASICS ══════════════════ -->
+  <div class="section active" id="sec-b">
+    <div class="part-header ph-b">
+      <div class="ph-tag tag-b">Part 1 · Foundations</div>
+      <h2>Excel Basics</h2>
+      <div class="ph-sub">Videos 1–12 · ~8–10 hours · 6–8 weeks · No prior experience needed</div>
+      <div class="ph-cards">
+        <div class="ph-card"><div class="ph-card-l">Videos</div><div class="ph-card-v">12 videos</div></div>
+        <div class="ph-card"><div class="ph-card-l">Upload pace</div><div class="ph-card-v">2 per week</div></div>
+        <div class="ph-card"><div class="ph-card-l">Target audience</div><div class="ph-card-v">Complete beginners</div></div>
+        <div class="ph-card"><div class="ph-card-l">Outcome</div><div class="ph-card-v">Confident daily Excel user</div></div>
+      </div>
+      <div class="ph-desc">Build the entire Excel foundation in 12 focused videos. From understanding the interface to building printable business reports — every concept is taught through a real-world case study. These videos will attract the widest audience and set the stage for your channel's growth.</div>
+    </div>
+    <div class="glow-line"></div>
+
+    <!-- B1 -->
+    <div class="vcard" id="vc-b1">
+      <div class="vcard-head" onclick="toggle('b1')">
+        <div class="vid-num num-b">1–2</div>
+        <div class="vcard-meta">
+          <div class="vm-ep">Videos 1–2 · 30–40 min</div>
+          <div class="vm-title">Introduction & Excel interface tour</div>
+          <div class="vm-pills"><span class="pill">Workbooks</span><span class="pill">Cell references</span><span class="pill">Ribbons</span><span class="pill">File formats</span></div>
+        </div>
+        <div class="vcard-arrow" id="arr-b1">▾</div>
+      </div>
+      <div class="vcard-body" id="body-b1">
+        <div class="func-bar"><span class="func-tag">Ctrl+S</span><span class="func-tag">Ctrl+Z</span><span class="func-tag">$A$1</span><span class="func-tag">A1</span><span class="func-tag">$A1</span><span class="func-tag">.xlsx vs .csv</span></div>
+        <div class="vbody-grid">
+          <div class="vb-col">
+            <div class="vcol-head">Video outline & timestamps</div>
+            <div class="topic-group"><div class="tg-label">00:00 — Setting up Excel</div>
+              <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-bg"></span>Interface tour: ribbons, quick access toolbar, formula bar, sheet tabs</div>
+              <div class="topic-row"><span class="ts-tag">08:00</span><span class="t-dot dot-bg"></span>Workbook vs worksheet — what the difference means practically</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">14:00 — Cell references (most important basics topic)</div>
+              <div class="topic-row"><span class="ts-tag">14:00</span><span class="t-dot dot-bg"></span>Relative reference (A1) — moves when copied, why that's useful</div>
+              <div class="topic-row"><span class="ts-tag">22:00</span><span class="t-dot dot-bg"></span>Absolute reference ($A$1) — stays fixed, when to lock rows or columns</div>
+              <div class="topic-row"><span class="ts-tag">30:00</span><span class="t-dot dot-bg"></span>Mixed reference ($A1 or A$1) — lock one axis only</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">36:00 — Saving & formats</div>
+              <div class="topic-row"><span class="ts-tag">36:00</span><span class="t-dot dot-bg"></span>.xlsx vs .csv vs .xlsm — when to use each and why it matters</div>
+            </div>
+          </div>
+          <div class="vb-col">
+            <div class="vcol-head">Learning outcomes</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Navigate Excel's interface without hesitation</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Understand why cell references are the #1 concept to master</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Use absolute references correctly so formulas copy without errors</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Save in the right format for different use cases</div>
+          </div>
+        </div>
+        <div class="cs-box cs-b">
+          <div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-b">Case Study</span></div>
+          <div class="cs-title">Student grade tracker</div>
+          <div class="cs-scenario">Build a grade sheet for a class of 30 students. Enter marks for 5 subjects, auto-calculate totals and percentages using relative references, then compute the class average using an absolute reference to the max marks row.</div>
+          <div class="cs-steps">
+            <div class="cs-step"><div class="cs-step-n sn-b">1</div><div class="cs-step-t">Set up student names in column A, subjects in row 1 — introduce the grid concept</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">2</div><div class="cs-step-t">Enter marks and write =SUM(B2:F2) for totals — copy down to show relative references working</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">3</div><div class="cs-step-t">Calculate percentage: =G2/$G$32 — demonstrate why $ is needed when copying the formula</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B2 -->
+    <div class="vcard" id="vc-b2">
+      <div class="vcard-head" onclick="toggle('b2')">
+        <div class="vid-num num-b">3–4</div>
+        <div class="vcard-meta">
+          <div class="vm-ep">Videos 3–4 · 45–60 min</div>
+          <div class="vm-title">Data entry, formatting & Excel Tables</div>
+          <div class="vm-pills"><span class="pill">Number formats</span><span class="pill">Cell styles</span><span class="pill">Ctrl+T Tables</span><span class="pill">Data validation</span></div>
+        </div>
+        <div class="vcard-arrow" id="arr-b2">▾</div>
+      </div>
+      <div class="vcard-body" id="body-b2">
+        <div class="func-bar"><span class="func-tag">Ctrl+T</span><span class="func-tag">Format Cells</span><span class="func-tag">Conditional Formatting</span><span class="func-tag">Data → Validation</span></div>
+        <div class="vbody-grid">
+          <div class="vb-col">
+            <div class="vcol-head">Video outline & timestamps</div>
+            <div class="topic-group"><div class="tg-label">00:00 — Number & date formats</div>
+              <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-bg"></span>Currency, percentage, decimal, and date format codes</div>
+              <div class="topic-row"><span class="ts-tag">10:00</span><span class="t-dot dot-bg"></span>Custom formats: showing ₹ symbol, adding "units", hiding zeros</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">16:00 — Excel Tables (Ctrl+T)</div>
+              <div class="topic-row"><span class="ts-tag">16:00</span><span class="t-dot dot-bg"></span>Why Tables are better than plain ranges — structured references, auto-expand</div>
+              <div class="topic-row"><span class="ts-tag">26:00</span><span class="t-dot dot-bg"></span>Naming a table, using [@Column] references inside tables</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">34:00 — Data validation</div>
+              <div class="topic-row"><span class="ts-tag">34:00</span><span class="t-dot dot-bg"></span>Drop-down lists from a fixed range — preventing data entry errors</div>
+              <div class="topic-row"><span class="ts-tag">42:00</span><span class="t-dot dot-bg"></span>Whole number and date restrictions with custom error messages</div>
+            </div>
+          </div>
+          <div class="vb-col">
+            <div class="vcol-head">Learning outcomes</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Apply and create custom number formats including ₹ currency</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Convert a range to an Excel Table and understand its advantages</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Build drop-down validation lists that prevent bad data entry</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Use basic conditional formatting for at-a-glance insights</div>
+          </div>
+        </div>
+        <div class="cs-box cs-b">
+          <div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-b">Case Study</span></div>
+          <div class="cs-title">Monthly personal expense log</div>
+          <div class="cs-scenario">Build a formatted personal expense tracker with colour-coded categories, currency formatting, and drop-down category selection. Show how converting it to a Table makes adding new rows effortless.</div>
+          <div class="cs-steps">
+            <div class="cs-step"><div class="cs-step-n sn-b">1</div><div class="cs-step-t">Create expense table: Date, Description, Category, Amount columns with currency format</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">2</div><div class="cs-step-t">Add Category drop-down: Food, Transport, Rent, Entertainment, Utilities, Other</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">3</div><div class="cs-step-t">Conditional formatting: colour each category row distinctly using formula-based rules</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">4</div><div class="cs-step-t">Convert to Table (Ctrl+T) — show that new rows inherit all formatting and validation</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B3 -->
+    <div class="vcard" id="vc-b3">
+      <div class="vcard-head" onclick="toggle('b3')">
+        <div class="vid-num num-b">5–6</div>
+        <div class="vcard-meta">
+          <div class="vm-ep">Videos 5–6 · 60–75 min</div>
+          <div class="vm-title">Core formulas & functions — the essential toolkit</div>
+          <div class="vm-pills"><span class="pill">SUM / AVERAGE</span><span class="pill">IF / nested IF</span><span class="pill">Text functions</span><span class="pill">ROUND</span></div>
+        </div>
+        <div class="vcard-arrow" id="arr-b3">▾</div>
+      </div>
+      <div class="vcard-body" id="body-b3">
+        <div class="func-bar"><span class="func-tag">=SUM()</span><span class="func-tag">=AVERAGE()</span><span class="func-tag">=MIN() =MAX()</span><span class="func-tag">=COUNT() =COUNTA()</span><span class="func-tag">=IF()</span><span class="func-tag">=LEFT() =RIGHT() =MID()</span><span class="func-tag">=ROUND()</span></div>
+        <div class="vbody-grid">
+          <div class="vb-col">
+            <div class="vcol-head">Video outline & timestamps</div>
+            <div class="topic-group"><div class="tg-label">00:00 — Statistical functions</div>
+              <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-bg"></span>SUM, AVERAGE, MIN, MAX, COUNT, COUNTA — when each matters</div>
+              <div class="topic-row"><span class="ts-tag">12:00</span><span class="t-dot dot-bg"></span>AutoSum shortcut (Alt+=) — the most time-saving shortcut in Excel</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">18:00 — IF logic</div>
+              <div class="topic-row"><span class="ts-tag">18:00</span><span class="t-dot dot-bg"></span>IF syntax: =IF(condition, value_if_true, value_if_false)</div>
+              <div class="topic-row"><span class="ts-tag">26:00</span><span class="t-dot dot-bg"></span>Nested IF for multiple conditions — and the limits of nesting</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">36:00 — Text functions</div>
+              <div class="topic-row"><span class="ts-tag">36:00</span><span class="t-dot dot-bg"></span>CONCATENATE / & / TEXTJOIN — combining text from multiple cells</div>
+              <div class="topic-row"><span class="ts-tag">44:00</span><span class="t-dot dot-bg"></span>LEFT, RIGHT, MID, LEN — extracting parts of text strings</div>
+              <div class="topic-row"><span class="ts-tag">52:00</span><span class="t-dot dot-bg"></span>ROUND, ROUNDUP, ROUNDDOWN, INT, MOD — controlling decimal precision</div>
+            </div>
+          </div>
+          <div class="vb-col">
+            <div class="vcol-head">Learning outcomes</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Write SUM, AVERAGE, MIN, MAX, COUNT in any context</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Build IF formulas with text, number, and comparison conditions</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Nest IF statements up to 3 levels for multiple outcomes</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Extract, combine, and clean text using LEFT/RIGHT/MID/TEXTJOIN</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Round numbers precisely for financial and reporting use</div>
+          </div>
+        </div>
+        <div class="cs-box cs-b">
+          <div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-b">Case Study</span></div>
+          <div class="cs-title">Small retail shop — weekly sales summary</div>
+          <div class="cs-scenario">A corner shop logs daily sales across 4 product lines for 7 days. Build a weekly summary that calculates revenue, highlights the best/worst day, flags days above average, and auto-generates product codes from names.</div>
+          <div class="cs-steps">
+            <div class="cs-step"><div class="cs-step-n sn-b">1</div><div class="cs-step-t">SUM each day's sales across products; AVERAGE, MIN, MAX for the week summary</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">2</div><div class="cs-step-t">IF formula to flag each day: "Above Average", "Average", or "Below Average"</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">3</div><div class="cs-step-t">CONCATENATE product code: =LEFT(ProductName,3)&"-"&ROUND(Price,0)</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">4</div><div class="cs-step-t">ROUND all revenue to 2 decimal places; show total GST as 18% using formula</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B4 -->
+    <div class="vcard" id="vc-b4">
+      <div class="vcard-head" onclick="toggle('b4')">
+        <div class="vid-num num-b">7–8</div>
+        <div class="vcard-meta">
+          <div class="vm-ep">Videos 7–8 · 45–60 min</div>
+          <div class="vm-title">Sorting, filtering & data cleaning</div>
+          <div class="vm-pills"><span class="pill">Multi-level sort</span><span class="pill">AutoFilter</span><span class="pill">Remove duplicates</span><span class="pill">TRIM / CLEAN</span></div>
+        </div>
+        <div class="vcard-arrow" id="arr-b4">▾</div>
+      </div>
+      <div class="vcard-body" id="body-b4">
+        <div class="func-bar"><span class="func-tag">=TRIM()</span><span class="func-tag">=CLEAN()</span><span class="func-tag">=PROPER()</span><span class="func-tag">=UPPER()</span><span class="func-tag">Data → Sort</span><span class="func-tag">Remove Duplicates</span><span class="func-tag">Text to Columns</span></div>
+        <div class="vbody-grid">
+          <div class="vb-col">
+            <div class="vcol-head">Video outline & timestamps</div>
+            <div class="topic-group"><div class="tg-label">00:00 — Sorting</div>
+              <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-bg"></span>Single-column sort (A-Z, Z-A, smallest-largest)</div>
+              <div class="topic-row"><span class="ts-tag">06:00</span><span class="t-dot dot-bg"></span>Multi-level sort: sort by Department, then by Salary within each department</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">12:00 — Filtering</div>
+              <div class="topic-row"><span class="ts-tag">12:00</span><span class="t-dot dot-bg"></span>AutoFilter: adding, using, and clearing filters</div>
+              <div class="topic-row"><span class="ts-tag">20:00</span><span class="t-dot dot-bg"></span>Custom filters: between dates, contains text, top 10</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">28:00 — Data cleaning</div>
+              <div class="topic-row"><span class="ts-tag">28:00</span><span class="t-dot dot-bg"></span>Remove Duplicates — the one-click cleanup tool</div>
+              <div class="topic-row"><span class="ts-tag">34:00</span><span class="t-dot dot-bg"></span>Text to Columns: splitting "First Last" into two columns, or dates by delimiter</div>
+              <div class="topic-row"><span class="ts-tag">42:00</span><span class="t-dot dot-bg"></span>TRIM (extra spaces), CLEAN (invisible characters), PROPER (fix capitalisation)</div>
+            </div>
+          </div>
+          <div class="vb-col">
+            <div class="vcol-head">Learning outcomes</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Sort data on multiple levels simultaneously</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Apply AutoFilter with custom conditions for quick data exploration</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Remove duplicates and use Text-to-Columns for splitting data</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Clean messy imported data using TRIM, CLEAN, and PROPER</div>
+          </div>
+        </div>
+        <div class="cs-box cs-b">
+          <div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-b">Case Study</span></div>
+          <div class="cs-title">HR employee database cleanup</div>
+          <div class="cs-scenario">A company exports 800 employee records from an old HR system. Names are in wrong case, emails have trailing spaces, some employees appear twice, and the date column is stored as text. Fix it all.</div>
+          <div class="cs-steps">
+            <div class="cs-step"><div class="cs-step-n sn-b">1</div><div class="cs-step-t">Apply PROPER to fix "JOHN DOE" → "John Doe" across all name fields</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">2</div><div class="cs-step-t">TRIM email column — hidden spaces cause lookup failures later</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">3</div><div class="cs-step-t">Text to Columns: split "01/05/2024" stored as text into a proper Excel date</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">4</div><div class="cs-step-t">Remove duplicates by Employee ID — show 800 rows reducing to 763</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">5</div><div class="cs-step-t">Sort by Department (A-Z) then by Joining Date (oldest first) for a clean master list</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B5 -->
+    <div class="vcard" id="vc-b5">
+      <div class="vcard-head" onclick="toggle('b5')">
+        <div class="vid-num num-b">9–10</div>
+        <div class="vcard-meta">
+          <div class="vm-ep">Videos 9–10 · 45–60 min</div>
+          <div class="vm-title">Charts & data visualisation</div>
+          <div class="vm-pills"><span class="pill">Bar & column</span><span class="pill">Line charts</span><span class="pill">Pie / donut</span><span class="pill">Sparklines</span><span class="pill">Chart design</span></div>
+        </div>
+        <div class="vcard-arrow" id="arr-b5">▾</div>
+      </div>
+      <div class="vcard-body" id="body-b5">
+        <div class="func-bar"><span class="func-tag">Insert → Chart</span><span class="func-tag">Chart Design tab</span><span class="func-tag">Format Axis</span><span class="func-tag">Add Data Labels</span><span class="func-tag">Sparklines</span></div>
+        <div class="vbody-grid">
+          <div class="vb-col">
+            <div class="vcol-head">Video outline & timestamps</div>
+            <div class="topic-group"><div class="tg-label">00:00 — Chart fundamentals</div>
+              <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-bg"></span>Choosing the right chart type — the decision framework</div>
+              <div class="topic-row"><span class="ts-tag">08:00</span><span class="t-dot dot-bg"></span>Column vs Bar charts: comparison over categories</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">16:00 — Chart building</div>
+              <div class="topic-row"><span class="ts-tag">16:00</span><span class="t-dot dot-bg"></span>Line charts for trends over time — dual axis for two metrics</div>
+              <div class="topic-row"><span class="ts-tag">24:00</span><span class="t-dot dot-bg"></span>Pie and donut charts for proportions — when NOT to use pie</div>
+              <div class="topic-row"><span class="ts-tag">32:00</span><span class="t-dot dot-bg"></span>Chart formatting: removing chart junk, custom colours, clean axes</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">40:00 — Sparklines</div>
+              <div class="topic-row"><span class="ts-tag">40:00</span><span class="t-dot dot-bg"></span>Inserting sparklines in cells for inline mini trends</div>
+            </div>
+          </div>
+          <div class="vb-col">
+            <div class="vcol-head">Learning outcomes</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Choose the appropriate chart type for any data story</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Build and format column, line, and pie charts professionally</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Create combo charts with dual Y-axis</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Add sparklines for compact in-cell trend views</div>
+          </div>
+        </div>
+        <div class="cs-box cs-b">
+          <div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-b">Case Study</span></div>
+          <div class="cs-title">Quarterly sales performance dashboard (basic)</div>
+          <div class="cs-scenario">A startup's founder needs a simple one-page visual summary of Q1–Q4 sales across 3 product lines for a board meeting. Build a clean, professional visual report using only basic charts.</div>
+          <div class="cs-steps">
+            <div class="cs-step"><div class="cs-step-n sn-b">1</div><div class="cs-step-t">Grouped column chart: Q1–Q4 grouped by Product A, B, C — compare across quarters</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">2</div><div class="cs-step-t">Line chart: total quarterly revenue trend with a target line added as a data series</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">3</div><div class="cs-step-t">Donut chart: full-year revenue share by product line</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">4</div><div class="cs-step-t">Sparklines in the data table cells showing each product's quarterly trend</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B6 -->
+    <div class="vcard" id="vc-b6">
+      <div class="vcard-head" onclick="toggle('b6')">
+        <div class="vid-num num-b">11–12</div>
+        <div class="vcard-meta">
+          <div class="vm-ep">Videos 11–12 · 40–50 min</div>
+          <div class="vm-title">Print-ready reports, protection & basics recap</div>
+          <div class="vm-pills"><span class="pill">Page layout</span><span class="pill">Freeze panes</span><span class="pill">Sheet protection</span><span class="pill">Headers & footers</span></div>
+        </div>
+        <div class="vcard-arrow" id="arr-b6">▾</div>
+      </div>
+      <div class="vcard-body" id="body-b6">
+        <div class="func-bar"><span class="func-tag">View → Freeze Panes</span><span class="func-tag">Page Layout → Print Area</span><span class="func-tag">Review → Protect Sheet</span><span class="func-tag">Header & Footer</span></div>
+        <div class="vbody-grid">
+          <div class="vb-col">
+            <div class="vcol-head">Video outline & timestamps</div>
+            <div class="topic-group"><div class="tg-label">00:00 — Viewing large sheets</div>
+              <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-bg"></span>Freeze panes: freeze top row, first column, or both</div>
+              <div class="topic-row"><span class="ts-tag">06:00</span><span class="t-dot dot-bg"></span>Split view for comparing two areas of one sheet</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">12:00 — Print setup</div>
+              <div class="topic-row"><span class="ts-tag">12:00</span><span class="t-dot dot-bg"></span>Setting print area, margins, orientation (portrait vs landscape)</div>
+              <div class="topic-row"><span class="ts-tag">20:00</span><span class="t-dot dot-bg"></span>Fit to 1 page wide: ensuring nothing spills to a second page</div>
+              <div class="topic-row"><span class="ts-tag">28:00</span><span class="t-dot dot-bg"></span>Headers and footers: company name, date, page numbers</div>
+            </div>
+            <div class="topic-group"><div class="tg-label">36:00 — Protection</div>
+              <div class="topic-row"><span class="ts-tag">36:00</span><span class="t-dot dot-bg"></span>Protect sheet: lock formula cells, allow only data entry cells to be edited</div>
+              <div class="topic-row"><span class="ts-tag">42:00</span><span class="t-dot dot-bg"></span>Workbook structure protection: prevent sheet renaming/deletion</div>
+            </div>
+          </div>
+          <div class="vb-col">
+            <div class="vcol-head">Learning outcomes</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Freeze panes for easy navigation of large tables</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Set up print area and ensure reports print on one clean page</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Add professional headers and footers to printed reports</div>
+            <div class="outcome-row"><span class="ok ok-b">✓</span>Protect formula cells while keeping data-entry cells editable</div>
+          </div>
+        </div>
+        <div class="cs-box cs-b">
+          <div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-b">Case Study</span></div>
+          <div class="cs-title">Monthly business report — print-ready for client</div>
+          <div class="cs-scenario">Take the sales dashboard from Video 9–10 and make it client-presentation ready: correct print layout, company branding in the header, page numbers, and formula protection so the client can't accidentally overwrite calculations.</div>
+          <div class="cs-steps">
+            <div class="cs-step"><div class="cs-step-n sn-b">1</div><div class="cs-step-t">Set print area to include only the report — exclude working data sheets</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">2</div><div class="cs-step-t">Add header: Company Logo (text placeholder) left, "Monthly Report — May 2026" centre</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">3</div><div class="cs-step-t">Lock all formula cells, unlock only the month selector cell for client interaction</div></div>
+            <div class="cs-step"><div class="cs-step-n sn-b">4</div><div class="cs-step-t">Export as PDF — Basics Part complete milestone!</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /sec-b -->
+
+  <!-- ══════════════════ INTERMEDIATE ══════════════════ -->
+  <div class="section" id="sec-i">
+    <div class="part-header ph-i">
+      <div class="ph-tag tag-i">Part 2 · Analysis</div>
+      <h2>Intermediate Excel</h2>
+      <div class="ph-sub">Videos 13–22 · ~10–12 hours · 8–10 weeks · Basics completion recommended</div>
+      <div class="ph-cards">
+        <div class="ph-card"><div class="ph-card-l">Videos</div><div class="ph-card-v">10 videos</div></div>
+        <div class="ph-card"><div class="ph-card-l">Upload pace</div><div class="ph-card-v">1–2 per week</div></div>
+        <div class="ph-card"><div class="ph-card-l">FM videos</div><div class="ph-card-v">2 videos</div></div>
+        <div class="ph-card"><div class="ph-card-l">Outcome</div><div class="ph-card-v">Office user → Data analyst</div></div>
+      </div>
+      <div class="ph-desc">This part transitions viewers from everyday Excel users into data analysts. The focus shifts to automation through lookup functions, powerful summarisation with pivot tables, and introducing financial functions that power real-world models. These are the videos most shared in workplaces.</div>
+    </div>
+    <div class="glow-line glow-line-i"></div>
+
+    <!-- I1 VLOOKUP -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('i1')">
+        <div class="vid-num num-i">13</div>
+        <div class="vcard-meta"><div class="vm-ep">Video 13 · ~55 min</div><div class="vm-title">VLOOKUP & HLOOKUP — the lookup foundation</div>
+          <div class="vm-pills"><span class="pill">VLOOKUP</span><span class="pill">HLOOKUP</span><span class="pill">IFERROR</span><span class="pill">Exact & approx match</span></div></div>
+        <div class="vcard-arrow" id="arr-i1">▾</div>
+    </div><div class="vcard-body" id="body-i1">
+      <div class="func-bar"><span class="func-tag">=VLOOKUP(val, table, col, FALSE)</span><span class="func-tag">=HLOOKUP()</span><span class="func-tag">=IFERROR()</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video outline & timestamps</div>
+          <div class="topic-group"><div class="tg-label">00:00 — VLOOKUP anatomy</div>
+            <div class="topic-row"><span class="ts-tag">02:00</span><span class="t-dot dot-ig"></span>The 4 arguments: lookup_value, table_array, col_index, range_lookup</div>
+            <div class="topic-row"><span class="ts-tag">07:00</span><span class="t-dot dot-ig"></span>Exact match (FALSE) vs approximate match (TRUE) — when to use each</div>
+            <div class="topic-row"><span class="ts-tag">14:00</span><span class="t-dot dot-ig"></span>Locking the table range with $ signs — the #1 beginner mistake</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">20:00 — Error handling & HLOOKUP</div>
+            <div class="topic-row"><span class="ts-tag">20:00</span><span class="t-dot dot-ig"></span>Understanding #N/A errors and wrapping with IFERROR</div>
+            <div class="topic-row"><span class="ts-tag">30:00</span><span class="t-dot dot-ig"></span>HLOOKUP: searching across rows instead of down columns</div>
+            <div class="topic-row"><span class="ts-tag">38:00</span><span class="t-dot dot-ig"></span>VLOOKUP's limitations: can only look right, fragile with column insertion</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Write VLOOKUP with exact and approximate match</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Lock table arrays so formulas copy without breaking</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Handle #N/A errors gracefully using IFERROR</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Identify when VLOOKUP is insufficient and a better tool is needed</div>
+        </div>
+      </div>
+      <div class="cs-box cs-i"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-i">Case Study</span></div>
+        <div class="cs-title">Product inventory & pricing system</div>
+        <div class="cs-scenario">A retail store has 500 products. The billing team manually copies prices — slow and error-prone. Build a system where entering a product code auto-fills name, category, unit price, and GST amount.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-i">1</div><div class="cs-step-t">Master product table: Product Code, Name, Category, MRP, GST%</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">2</div><div class="cs-step-t">Order sheet: VLOOKUP on Product Code to auto-fill Name, Category, MRP</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">3</div><div class="cs-step-t">Wrap all lookups in IFERROR — show "Invalid Code" for bad entries</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">4</div><div class="cs-step-t">HLOOKUP on a discount table that varies by category and season (bonus)</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- I2 XLOOKUP -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('i2')">
+        <div class="vid-num num-i">14</div>
+        <div class="vcard-meta"><div class="vm-ep">Video 14 · ~60 min</div><div class="vm-title">XLOOKUP — the modern replacement for VLOOKUP</div>
+          <div class="vm-pills"><span class="pill">XLOOKUP</span><span class="pill">Wildcard match</span><span class="pill">Reverse lookup</span><span class="pill">Multi-column return</span></div></div>
+        <div class="vcard-arrow" id="arr-i2">▾</div>
+    </div><div class="vcard-body" id="body-i2">
+      <div class="func-bar"><span class="func-tag">=XLOOKUP(val, lookup, return, not_found, match_mode, search_mode)</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video outline & timestamps</div>
+          <div class="topic-group"><div class="tg-label">00:00 — Why XLOOKUP exists</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ig"></span>Side-by-side comparison: every VLOOKUP limitation XLOOKUP solves</div>
+            <div class="topic-row"><span class="ts-tag">06:00</span><span class="t-dot dot-ig"></span>The 6 arguments — which 3 are required vs optional</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">20:00 — Power features</div>
+            <div class="topic-row"><span class="ts-tag">20:00</span><span class="t-dot dot-ig"></span>match_mode: exact, wildcard (*), next smaller/larger for ranges</div>
+            <div class="topic-row"><span class="ts-tag">28:00</span><span class="t-dot dot-ig"></span>search_mode: first-to-last vs last-to-first (find most recent)</div>
+            <div class="topic-row"><span class="ts-tag">34:00</span><span class="t-dot dot-ig"></span>Returning multiple columns simultaneously with one formula (spill)</div>
+            <div class="topic-row"><span class="ts-tag">42:00</span><span class="t-dot dot-ig"></span>Reverse lookup: looking left — impossible in VLOOKUP, trivial in XLOOKUP</div>
+            <div class="topic-row"><span class="ts-tag">48:00</span><span class="t-dot dot-ig"></span>Nested XLOOKUP for 2-dimensional lookups</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Write XLOOKUP with all 6 arguments confidently</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Return multiple columns in a single formula</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Perform left-side lookups with no workarounds</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Use wildcard matching for partial-text searches</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Nest XLOOKUP for row-and-column intersection lookups</div>
+        </div>
+      </div>
+      <div class="cs-box cs-i"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-i">Case Study</span></div>
+        <div class="cs-title">Employee benefits lookup system (HR tool)</div>
+        <div class="cs-scenario">HR team needs to look up employee benefits where some data is stored to the left of the ID column — impossible with VLOOKUP. Rebuild the system entirely in XLOOKUP with wildcard name search.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-i">1</div><div class="cs-step-t">Rebuild the V13 pricing system in XLOOKUP — demonstrate how much simpler it is</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">2</div><div class="cs-step-t">Left lookup: return Employee Name (left of ID) using reverse array</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">3</div><div class="cs-step-t">Nested XLOOKUP: find benefit amount by Grade (row) AND Benefit Type (column)</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">4</div><div class="cs-step-t">Wildcard: type "Raj*" in a search box and return the matching employee's full record</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- I3 INDEX MATCH -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('i3')">
+        <div class="vid-num num-i">15</div>
+        <div class="vcard-meta"><div class="vm-ep">Video 15 · ~65 min</div><div class="vm-title">INDEX MATCH — the analyst's secret weapon</div>
+          <div class="vm-pills"><span class="pill">INDEX</span><span class="pill">MATCH</span><span class="pill">2-way lookup</span><span class="pill">Multi-criteria</span></div></div>
+        <div class="vcard-arrow" id="arr-i3">▾</div>
+    </div><div class="vcard-body" id="body-i3">
+      <div class="func-bar"><span class="func-tag">=INDEX(array, row, col)</span><span class="func-tag">=MATCH(val, range, 0)</span><span class="func-tag">=INDEX(MATCH(), MATCH())</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video outline & timestamps</div>
+          <div class="topic-group"><div class="tg-label">00:00 — INDEX on its own</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ig"></span>INDEX: return the value at row N, column M of a range</div>
+            <div class="topic-row"><span class="ts-tag">08:00</span><span class="t-dot dot-ig"></span>Using INDEX with a hardcoded position number</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">14:00 — MATCH on its own</div>
+            <div class="topic-row"><span class="ts-tag">14:00</span><span class="t-dot dot-ig"></span>MATCH: return the position of a value in a range</div>
+            <div class="topic-row"><span class="ts-tag">20:00</span><span class="t-dot dot-ig"></span>Match types: 0 exact, 1 ascending sorted, -1 descending sorted</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">26:00 — The combination</div>
+            <div class="topic-row"><span class="ts-tag">26:00</span><span class="t-dot dot-ig"></span>INDEX MATCH combined: MATCH finds the position, INDEX returns the value</div>
+            <div class="topic-row"><span class="ts-tag">34:00</span><span class="t-dot dot-ig"></span>Left lookup — returning columns to the left of the key column</div>
+            <div class="topic-row"><span class="ts-tag">42:00</span><span class="t-dot dot-ig"></span>INDEX MATCH MATCH: 2D lookup using row AND column search</div>
+            <div class="topic-row"><span class="ts-tag">50:00</span><span class="t-dot dot-ig"></span>Multi-criteria: lookup on 2+ conditions simultaneously</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Understand INDEX and MATCH individually before combining</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Build INDEX MATCH that works in any data layout</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Perform 2-dimensional (row + column) intersection lookups</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Look up on multiple criteria simultaneously</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Choose between XLOOKUP and INDEX MATCH based on scenario</div>
+        </div>
+      </div>
+      <div class="cs-box cs-i"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-i">Case Study</span></div>
+        <div class="cs-title">Sales commission calculator (region × tier matrix)</div>
+        <div class="cs-scenario">A company pays different commission rates based on region (North/South/West) AND tier (Bronze/Silver/Gold). 9 possible combinations. Build a calculator using INDEX MATCH MATCH on a rate matrix.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-i">1</div><div class="cs-step-t">Build the 3×3 commission rate matrix — Region as rows, Tier as columns</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">2</div><div class="cs-step-t">INDEX MATCH MATCH to find the exact rate for any Region+Tier combination</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">3</div><div class="cs-step-t">Multiply looked-up rate × monthly sales → commission amount per rep</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">4</div><div class="cs-step-t">Multi-criteria bonus: extra 2% only if Region="North" AND Tier="Gold" using SUMIFS</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- I4 Pivot Tables -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('i4')">
+        <div class="vid-num num-i">16–17</div>
+        <div class="vcard-meta"><div class="vm-ep">Videos 16–17 · ~90 min total</div><div class="vm-title">Pivot tables — from raw data to business insights</div>
+          <div class="vm-pills"><span class="pill">PivotTable</span><span class="pill">PivotChart</span><span class="pill">Slicers</span><span class="pill">Calculated fields</span><span class="pill">Group by date</span></div></div>
+        <div class="vcard-arrow" id="arr-i4">▾</div>
+    </div><div class="vcard-body" id="body-i4">
+      <div class="func-bar"><span class="func-tag">Insert → PivotTable</span><span class="func-tag">Value Field Settings</span><span class="func-tag">Group By Date</span><span class="func-tag">Insert Slicer</span><span class="func-tag">GETPIVOTDATA</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video 16 — Core pivot tables (45 min)</div>
+          <div class="topic-group"><div class="tg-label">Building pivots from scratch</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ig"></span>What pivot tables do — summarise millions of rows in seconds</div>
+            <div class="topic-row"><span class="ts-tag">06:00</span><span class="t-dot dot-ig"></span>The 4 areas: Rows, Columns, Values, Filters — drag and drop</div>
+            <div class="topic-row"><span class="ts-tag">20:00</span><span class="t-dot dot-ig"></span>Value Field Settings: Sum, Count, Average, % of Total, Running Total</div>
+            <div class="topic-row"><span class="ts-tag">30:00</span><span class="t-dot dot-ig"></span>Grouping dates by Month, Quarter, Year automatically</div>
+            <div class="topic-row"><span class="ts-tag">38:00</span><span class="t-dot dot-ig"></span>Calculated fields — adding custom KPIs (e.g. Avg Order Value) to a pivot</div>
+          </div>
+          <div class="vcol-head" style="margin-top:14px">Video 17 — Slicers & pivot charts (45 min)</div>
+          <div class="topic-group"><div class="tg-label">Charts & interactivity</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ig"></span>PivotCharts directly linked to pivot data — auto-update on filter change</div>
+            <div class="topic-row"><span class="ts-tag">10:00</span><span class="t-dot dot-ig"></span>Slicers: one-click filtering with visual buttons</div>
+            <div class="topic-row"><span class="ts-tag">20:00</span><span class="t-dot dot-ig"></span>Connecting one slicer to multiple pivot tables simultaneously</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Build any pivot table from scratch in under 2 minutes</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Display values as %, rank, running total, and difference from</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Group dates and create calculated fields for custom KPIs</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Add slicers connected to multiple pivots simultaneously</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Build a mini interactive dashboard with pivot charts + slicers</div>
+        </div>
+      </div>
+      <div class="cs-box cs-i"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-i">Case Study</span></div>
+        <div class="cs-title">E-commerce order analysis — 5,000 rows, 12 months</div>
+        <div class="cs-scenario">An online store has 5,000 orders across 12 months. The owner wants revenue by product category, by month, and by state — without writing a single formula. Build an interactive pivot analysis in minutes.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-i">1</div><div class="cs-step-t">Monthly revenue trend: Month in rows, Revenue as Sum, group dates automatically</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">2</div><div class="cs-step-t">Category breakdown: revenue, order count, avg order value — all in one pivot</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">3</div><div class="cs-step-t">State-wise table with colour-scale conditional formatting (heat map effect)</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">4</div><div class="cs-step-t">Slicers for Year, Category, State — all three connected to every pivot simultaneously</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">5</div><div class="cs-step-t">Combo pivot chart: revenue bars + order count trend line on dual Y-axis</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- I5 Advanced CF -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('i5')">
+        <div class="vid-num num-i">18</div>
+        <div class="vcard-meta"><div class="vm-ep">Video 18 · ~50 min</div><div class="vm-title">Advanced conditional formatting — KPI scorecards</div>
+          <div class="vm-pills"><span class="pill">Formula-based rules</span><span class="pill">Icon sets</span><span class="pill">Data bars</span><span class="pill">Row highlighting</span></div></div>
+        <div class="vcard-arrow" id="arr-i5">▾</div>
+    </div><div class="vcard-body" id="body-i5">
+      <div class="func-bar"><span class="func-tag">New Rule → "Use formula"</span><span class="func-tag">=$A1>threshold</span><span class="func-tag">Icon Set → custom %</span><span class="func-tag">Manage Rules</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video outline & timestamps</div>
+          <div class="topic-group"><div class="tg-label">00:00 — Formula-based rules</div>
+            <div class="topic-row"><span class="ts-tag">05:00</span><span class="t-dot dot-ig"></span>Formula-based CF: the most powerful conditional formatting type</div>
+            <div class="topic-row"><span class="ts-tag">15:00</span><span class="t-dot dot-ig"></span>Absolute vs mixed references in CF formulas — the critical mistake explained</div>
+            <div class="topic-row"><span class="ts-tag">22:00</span><span class="t-dot dot-ig"></span>Data bars with custom min/max (not just auto-scaled relative bars)</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">28:00 — Traffic lights & row highlighting</div>
+            <div class="topic-row"><span class="ts-tag">28:00</span><span class="t-dot dot-ig"></span>Icon sets with custom thresholds for 🔴🟡🟢 traffic lights</div>
+            <div class="topic-row"><span class="ts-tag">35:00</span><span class="t-dot dot-ig"></span>Highlight entire rows based on a column value — most-requested CF technique</div>
+            <div class="topic-row"><span class="ts-tag">42:00</span><span class="t-dot dot-ig"></span>Managing rule priority and stop-if-true to avoid conflicts</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Write formula-based CF rules with correct mixed references</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Highlight entire rows based on any cell's value in that row</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Build custom traffic light icon sets with own thresholds</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Layer multiple rules and control their priority correctly</div>
+        </div>
+      </div>
+      <div class="cs-box cs-i"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-i">Case Study</span></div>
+        <div class="cs-title">20-store retail chain KPI scorecard</div>
+        <div class="cs-scenario">A retail chain needs a monthly performance scorecard for 20 stores across 6 KPIs: Revenue vs Target, Footfall, Returns Rate, Avg Basket Size, NPS, and Inventory Turnover.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-i">1</div><div class="cs-step-t">Build the 20×6 scorecard grid — formula CF for green ≥100%, amber 90–100%, red below 90%</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">2</div><div class="cs-step-t">Add icon sets showing month-on-month direction: ↑ ↔ ↓ arrows per KPI</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">3</div><div class="cs-step-t">Row highlight rule: any store red on 3+ KPIs gets its entire row highlighted in red background</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- I6 Financial Functions -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('i6')">
+        <div class="vid-num num-i">19–20</div>
+        <div class="vcard-meta"><div class="vm-ep">Videos 19–20 · ~75 min total</div><div class="vm-title">Financial functions — time value of money & date logic</div>
+          <div class="vm-pills"><span class="pill">PMT</span><span class="pill">NPV</span><span class="pill">IRR</span><span class="pill">XIRR</span><span class="pill">DATEDIF</span><span class="pill">SUMIFS</span><span class="pill fm-pill">💰 FM</span></div></div>
+        <div class="vcard-arrow" id="arr-i6">▾</div>
+    </div><div class="vcard-body" id="body-i6">
+      <div class="func-bar"><span class="func-tag">=PMT()</span><span class="func-tag">=PV()</span><span class="func-tag">=FV()</span><span class="func-tag">=NPV()</span><span class="func-tag">=IRR()</span><span class="func-tag">=XIRR()</span><span class="func-tag">=DATEDIF()</span><span class="func-tag">=NETWORKDAYS()</span><span class="func-tag">=SUMIFS()</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video outline & timestamps</div>
+          <div class="topic-group"><div class="tg-label">Video 19 — TVM functions (40 min)</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ig"></span>Concept of TVM — why ₹100 today ≠ ₹100 tomorrow</div>
+            <div class="topic-row"><span class="ts-tag">08:00</span><span class="t-dot dot-ig"></span>PMT: calculate EMI for any loan (rate/12, nper*12, -pv)</div>
+            <div class="topic-row"><span class="ts-tag">16:00</span><span class="t-dot dot-ig"></span>PV and FV — present and future value of cash flows</div>
+            <div class="topic-row"><span class="ts-tag">22:00</span><span class="t-dot dot-ig"></span>NPV: net present value — is this investment worth it?</div>
+            <div class="topic-row"><span class="ts-tag">30:00</span><span class="t-dot dot-ig"></span>IRR vs XIRR: regular vs irregular cash flow timing</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">Video 20 — Date functions & SUMIFS (35 min)</div>
+            <div class="topic-row"><span class="ts-tag">08:00</span><span class="t-dot dot-ig"></span>DATEDIF: calculate age, employee tenure, days to deadline</div>
+            <div class="topic-row"><span class="ts-tag">16:00</span><span class="t-dot dot-ig"></span>NETWORKDAYS and WORKDAY — working days only calculations</div>
+            <div class="topic-row"><span class="ts-tag">24:00</span><span class="t-dot dot-ig"></span>SUMIFS, COUNTIFS, AVERAGEIFS — multi-criteria aggregation</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Calculate EMI, total interest, and payoff period using PMT/NPER</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Evaluate an investment decision using NPV</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Calculate IRR vs XIRR and know when each applies</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Work with date arithmetic: age, tenure, working days</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Aggregate across multiple criteria using SUMIFS/COUNTIFS</div>
+        </div>
+      </div>
+      <div class="fm-box"><div class="fm-box-icon">📈</div><div><div class="fm-box-title">Financial modelling gateway</div><div class="fm-box-t">PMT powers loan schedules; NPV/IRR are core to investment appraisal; SUMIFS drives P&L aggregation. Mastering these here makes Part 3's modelling videos dramatically easier.</div></div></div>
+      <div class="cs-box cs-i"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-i">Case Study — Financial Modelling</span></div>
+        <div class="cs-title">₹50 lakh home loan amortisation schedule (20 years)</div>
+        <div class="cs-scenario">Build a complete 240-month amortisation schedule for a ₹50 lakh home loan at 8.5% interest — showing month-by-month principal, interest, and outstanding balance breakdown.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-i">1</div><div class="cs-step-t">Assumptions section: Loan Amount, Interest Rate, Tenure — all as named inputs</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">2</div><div class="cs-step-t">Calculate fixed monthly EMI: =PMT(rate/12, nper*12, -pv)</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">3</div><div class="cs-step-t">240-row schedule: Opening Balance, EMI, Interest Portion, Principal Portion, Closing Balance</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">4</div><div class="cs-step-t">Summary: Total Interest Paid, Total Amount Paid, Interest as % of Principal</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">5</div><div class="cs-step-t">Prepayment scenario: ₹5 lakh paid in Year 5 — show interest saved and months cut</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- I7 Named Ranges -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('i7')">
+        <div class="vid-num num-i">21–22</div>
+        <div class="vcard-meta"><div class="vm-ep">Videos 21–22 · ~60 min total</div><div class="vm-title">Named ranges, data validation & form controls</div>
+          <div class="vm-pills"><span class="pill">Name Manager</span><span class="pill">INDIRECT</span><span class="pill">Dependent dropdowns</span><span class="pill">Spin Button</span><span class="pill fm-pill">💰 FM</span></div></div>
+        <div class="vcard-arrow" id="arr-i7">▾</div>
+    </div><div class="vcard-body" id="body-i7">
+      <div class="func-bar"><span class="func-tag">Formulas → Name Manager</span><span class="func-tag">=OFFSET()</span><span class="func-tag">=INDIRECT()</span><span class="func-tag">Developer → Form Controls</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video outline & timestamps</div>
+          <div class="topic-group"><div class="tg-label">Video 21 — Named ranges (30 min)</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ig"></span>Why names make formulas readable: =Revenue-Costs vs =D5-D6</div>
+            <div class="topic-row"><span class="ts-tag">08:00</span><span class="t-dot dot-ig"></span>Creating, editing, scoping (workbook vs sheet level) via Name Manager</div>
+            <div class="topic-row"><span class="ts-tag">20:00</span><span class="t-dot dot-ig"></span>Dynamic named ranges using OFFSET+COUNTA (auto-expand as data grows)</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">Video 22 — Validation & controls (30 min)</div>
+            <div class="topic-row"><span class="ts-tag">10:00</span><span class="t-dot dot-ig"></span>Dependent drop-downs using INDIRECT: Country → State → City</div>
+            <div class="topic-row"><span class="ts-tag">20:00</span><span class="t-dot dot-ig"></span>Form controls: Spin Button, Scroll Bar, Check Box, List Box</div>
+            <div class="topic-row"><span class="ts-tag">26:00</span><span class="t-dot dot-ig"></span>Linking form controls to cells for interactive model assumptions</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Create workbook-scoped named ranges for readable formulas</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Build dynamic ranges that auto-expand with new data rows</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Create dependent drop-down lists with INDIRECT</div>
+          <div class="outcome-row"><span class="ok ok-i">✓</span>Link spin buttons and sliders to model assumption cells</div>
+        </div>
+      </div>
+      <div class="fm-box"><div class="fm-box-icon">📈</div><div><div class="fm-box-title">Financial modelling application</div><div class="fm-box-t">Professional models use named ranges throughout — =Revenue_Growth*Base_Revenue is far more auditable than =B5*D12. Form controls make assumptions interactive for stress-testing without touching formulas.</div></div></div>
+      <div class="cs-box cs-i"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-i">Case Study — Financial Modelling</span></div>
+        <div class="cs-title">Interactive monthly budget planner</div>
+        <div class="cs-scenario">Build a personal finance planner with income type selector, tax slab logic, savings rate slider, and auto-calculated investment capacity — all driven by named ranges and form controls.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-i">1</div><div class="cs-step-t">Named ranges: Monthly_Income, Tax_Rate, EMI_Total, Fixed_Expenses</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">2</div><div class="cs-step-t">Income type dropdown (Salaried/Freelance/Business) changes applicable tax slab via INDIRECT</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">3</div><div class="cs-step-t">Spin button: adjust savings target from 10% to 40% in 5% increments</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-i">4</div><div class="cs-step-t">Output: Disposable Income, Recommended SIP amount, Emergency Fund runway in months</div></div>
+        </div>
+      </div>
+    </div></div>
+  </div><!-- /sec-i -->
+
+  <!-- ══════════════════ ADVANCED ══════════════════ -->
+  <div class="section" id="sec-a">
+    <div class="part-header ph-a">
+      <div class="ph-tag tag-a">Part 3 · Expert</div>
+      <h2>Advanced Excel & Financial Modelling</h2>
+      <div class="ph-sub">Videos 23–33 · ~16–18 hours · 10–12 weeks · Intermediate completion recommended</div>
+      <div class="ph-cards">
+        <div class="ph-card"><div class="ph-card-l">Videos</div><div class="ph-card-v">11 videos</div></div>
+        <div class="ph-card"><div class="ph-card-l">Upload pace</div><div class="ph-card-v">1 per week</div></div>
+        <div class="ph-card"><div class="ph-card-l">FM videos</div><div class="ph-card-v">4 videos</div></div>
+        <div class="ph-card"><div class="ph-card-l">Outcome</div><div class="ph-card-v">Analyst → Expert / Finance Pro</div></div>
+      </div>
+      <div class="ph-desc">The most differentiated part of your channel. Dynamic arrays, Power Query, and VBA make you a power user. The financial modelling block — 3-statement model, DCF valuation, Scenario/Solver — is professional-grade content that finance professionals and MBA students actively search for. These videos will define your channel's identity.</div>
+    </div>
+    <div class="glow-line glow-line-a"></div>
+
+    <!-- A1 Dynamic Arrays -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('a1')">
+        <div class="vid-num num-a">23–24</div>
+        <div class="vcard-meta"><div class="vm-ep">Videos 23–24 · ~80 min total</div><div class="vm-title">Dynamic arrays — Excel's biggest upgrade in 20 years</div>
+          <div class="vm-pills"><span class="pill">FILTER</span><span class="pill">SORT / SORTBY</span><span class="pill">UNIQUE</span><span class="pill">SEQUENCE</span><span class="pill">LAMBDA</span><span class="pill">Spill ranges</span></div></div>
+        <div class="vcard-arrow" id="arr-a1">▾</div>
+    </div><div class="vcard-body" id="body-a1">
+      <div class="func-bar"><span class="func-tag">=FILTER()</span><span class="func-tag">=SORT()</span><span class="func-tag">=SORTBY()</span><span class="func-tag">=UNIQUE()</span><span class="func-tag">=SEQUENCE()</span><span class="func-tag">=LAMBDA()</span><span class="func-tag">=BYROW()</span><span class="func-tag">=MAP()</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video 23 — Core dynamic array functions (40 min)</div>
+          <div class="topic-group"><div class="tg-label">Spill ranges & fundamentals</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ag"></span>What spill ranges are and why they change everything about how Excel works</div>
+            <div class="topic-row"><span class="ts-tag">07:00</span><span class="t-dot dot-ag"></span>The # operator to reference an entire spill range dynamically</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">12:00 — The core 4 functions</div>
+            <div class="topic-row"><span class="ts-tag">12:00</span><span class="t-dot dot-ag"></span>FILTER: extract all rows matching one or multiple conditions</div>
+            <div class="topic-row"><span class="ts-tag">22:00</span><span class="t-dot dot-ag"></span>SORT and SORTBY: sort by any column or helper array</div>
+            <div class="topic-row"><span class="ts-tag">30:00</span><span class="t-dot dot-ag"></span>UNIQUE: deduplicate a list in one formula</div>
+            <div class="topic-row"><span class="ts-tag">36:00</span><span class="t-dot dot-ag"></span>SEQUENCE: generate date series, row numbers, grids</div>
+          </div>
+          <div class="vcol-head" style="margin-top:14px">Video 24 — LAMBDA family (40 min)</div>
+          <div class="topic-group"><div class="tg-label">Custom functions without VBA</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ag"></span>LAMBDA: create reusable named functions stored in Name Manager</div>
+            <div class="topic-row"><span class="ts-tag">12:00</span><span class="t-dot dot-ag"></span>BYROW / BYCOL: apply a formula across every row or column of a range</div>
+            <div class="topic-row"><span class="ts-tag">22:00</span><span class="t-dot dot-ag"></span>MAP: transform each element of an array independently</div>
+            <div class="topic-row"><span class="ts-tag">32:00</span><span class="t-dot dot-ag"></span>REDUCE: aggregate with a running/accumulating calculation</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Use FILTER with AND/OR conditions to extract dynamic subsets</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Chain SORT(FILTER()) to extract and rank in one formula</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Generate automatic sequences and deduplicated lists dynamically</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Create custom LAMBDA functions saved in the Name Manager</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Apply row-by-row transformations using BYROW without helper columns</div>
+        </div>
+      </div>
+      <div class="cs-box cs-a"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-a">Case Study</span></div>
+        <div class="cs-title">Self-updating sales leaderboard & territory filter</div>
+        <div class="cs-scenario">A sales manager wants a top-10 leaderboard that auto-sorts by revenue, and a territory filter where selecting a region shows only that region's rankings — with zero manual refresh needed.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-a">1</div><div class="cs-step-t">UNIQUE extracts distinct region names for a dropdown — no manual list maintenance ever</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">2</div><div class="cs-step-t">FILTER extracts all reps from the selected region dynamically</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">3</div><div class="cs-step-t">SORT(FILTER()) chains to rank by revenue descending — one formula, fully dynamic</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">4</div><div class="cs-step-t">SEQUENCE generates the rank numbers (1, 2, 3...) alongside spilled results</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">5</div><div class="cs-step-t">LAMBDA "CommissionCalc" function applied across all reps using MAP</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- A2 Power Query -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('a2')">
+        <div class="vid-num num-a">25–26</div>
+        <div class="vcard-meta"><div class="vm-ep">Videos 25–26 · ~90 min total</div><div class="vm-title">Power Query — automated data transformation</div>
+          <div class="vm-pills"><span class="pill">Get & Transform</span><span class="pill">M language</span><span class="pill">Merge queries</span><span class="pill">Append</span><span class="pill">Unpivot</span></div></div>
+        <div class="vcard-arrow" id="arr-a2">▾</div>
+    </div><div class="vcard-body" id="body-a2">
+      <div class="func-bar"><span class="func-tag">Data → Get Data</span><span class="func-tag">Power Query Editor</span><span class="func-tag">Merge Queries</span><span class="func-tag">Append Queries</span><span class="func-tag">Unpivot Columns</span><span class="func-tag">Close & Load</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video 25 — Connections & transformations (45 min)</div>
+          <div class="topic-group"><div class="tg-label">Connecting to data sources</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ag"></span>What Power Query is — replace manual data cleaning with a recorded transformation pipeline</div>
+            <div class="topic-row"><span class="ts-tag">08:00</span><span class="t-dot dot-ag"></span>Connecting to CSV, Excel files, folders, and web URLs</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">16:00 — Transformation toolkit</div>
+            <div class="topic-row"><span class="ts-tag">16:00</span><span class="t-dot dot-ag"></span>Split columns, change types, fill down, replace values, remove nulls</div>
+            <div class="topic-row"><span class="ts-tag">26:00</span><span class="t-dot dot-ag"></span>Unpivot: convert wide tables to tall format (essential before pivot tables)</div>
+            <div class="topic-row"><span class="ts-tag">34:00</span><span class="t-dot dot-ag"></span>Add custom column with M language basics</div>
+          </div>
+          <div class="vcol-head" style="margin-top:14px">Video 26 — Combining queries (45 min)</div>
+          <div class="topic-group"><div class="tg-label">Merging & appending</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ag"></span>Append queries: stack multiple files into one table (like SQL UNION)</div>
+            <div class="topic-row"><span class="ts-tag">12:00</span><span class="t-dot dot-ag"></span>Merge queries: join two tables on a key (like SQL JOIN)</div>
+            <div class="topic-row"><span class="ts-tag">32:00</span><span class="t-dot dot-ag"></span>Connect to a folder — auto-combine all files dropped into it on refresh</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Connect to external files and transform data without formulas</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Unpivot wide crosstab data into analysis-ready tall format</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Append 12 monthly CSVs into one master table in under a minute</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Merge tables on a common key (equivalent to SQL JOIN)</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Build a self-refreshing report that updates when source data changes</div>
+        </div>
+      </div>
+      <div class="cs-box cs-a"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-a">Case Study</span></div>
+        <div class="cs-title">5-branch sales consolidation — fully automated</div>
+        <div class="cs-scenario">5 regional branches send monthly CSVs in slightly different formats. An analyst currently spends 2 hours/month copying and cleaning. Automate the entire ETL process with Power Query — reduce it to a single Refresh click.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-a">1</div><div class="cs-step-t">Folder connection: Power Query picks up all 5 CSVs automatically from one folder</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">2</div><div class="cs-step-t">Transformations applied once: standardise column names, fix dates, remove header rows from each file</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">3</div><div class="cs-step-t">Append all 5 queries into one master table, adding a "Branch" identifier column</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">4</div><div class="cs-step-t">Merge with product master Excel file to add categories and pricing data</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">5</div><div class="cs-step-t">Load to pivot table — drop a new CSV in the folder, hit Refresh All, report updates instantly</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- A3 VBA -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('a3')">
+        <div class="vid-num num-a">27–28</div>
+        <div class="vcard-meta"><div class="vm-ep">Videos 27–28 · ~90 min total</div><div class="vm-title">Macros & VBA — automate anything in Excel</div>
+          <div class="vm-pills"><span class="pill">Macro recorder</span><span class="pill">VBA editor</span><span class="pill">For loops</span><span class="pill">If-Then</span><span class="pill">PDF export</span></div></div>
+        <div class="vcard-arrow" id="arr-a3">▾</div>
+    </div><div class="vcard-body" id="body-a3">
+      <div class="func-bar"><span class="func-tag">Alt+F11</span><span class="func-tag">Sub ... End Sub</span><span class="func-tag">Dim x As String</span><span class="func-tag">For i = 1 To n</span><span class="func-tag">If...Then...Else</span><span class="func-tag">Cells(r, c)</span><span class="func-tag">ActiveSheet.ExportAsFixedFormat</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video 27 — Macro basics (45 min)</div>
+          <div class="topic-group"><div class="tg-label">Recording & understanding macros</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ag"></span>Developer tab setup and macro security settings</div>
+            <div class="topic-row"><span class="ts-tag">06:00</span><span class="t-dot dot-ag"></span>Record a macro — absolute vs relative recording modes</div>
+            <div class="topic-row"><span class="ts-tag">14:00</span><span class="t-dot dot-ag"></span>Reading VBA code that Excel generated — what it means line by line</div>
+            <div class="topic-row"><span class="ts-tag">30:00</span><span class="t-dot dot-ag"></span>Assigning macros to buttons placed directly on the sheet</div>
+          </div>
+          <div class="vcol-head" style="margin-top:14px">Video 28 — Writing VBA (45 min)</div>
+          <div class="topic-group"><div class="tg-label">Core VBA programming</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ag"></span>Variables and data types: String, Long, Double, Boolean, Range, Worksheet</div>
+            <div class="topic-row"><span class="ts-tag">10:00</span><span class="t-dot dot-ag"></span>If-Then-Else for conditional logic inside macros</div>
+            <div class="topic-row"><span class="ts-tag">18:00</span><span class="t-dot dot-ag"></span>For Next loops — loop through every row of a dataset dynamically</div>
+            <div class="topic-row"><span class="ts-tag">28:00</span><span class="t-dot dot-ag"></span>Working with ranges: Cells(r,c), Range("A1"), dynamic LastRow detection</div>
+            <div class="topic-row"><span class="ts-tag">36:00</span><span class="t-dot dot-ag"></span>Export sheet as PDF: ExportAsFixedFormat with dynamic filename</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Record, edit, and run macros confidently</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Write VBA procedures with variables, loops, and conditionals</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Loop through any dataset regardless of how many rows it has</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Automate multi-step formatting and reporting tasks</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Export a sheet as a named PDF programmatically with one button</div>
+        </div>
+      </div>
+      <div class="cs-box cs-a"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-a">Case Study</span></div>
+        <div class="cs-title">One-click automated monthly report generator</div>
+        <div class="cs-scenario">An accounts team spends 45 minutes each month copy-pasting and formatting a P&L report. Build a single macro button that completes the entire job — format, summarise, colour-code, and export as PDF — in 10 seconds.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-a">1</div><div class="cs-step-t">VBA Sub: copy raw data from Data sheet to Report sheet, clear previous output</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">2</div><div class="cs-step-t">For loop: apply Bold to header and total rows; normal weight to data rows</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">3</div><div class="cs-step-t">If-Then: colour negative values red, positive green using Interior.Color and Font.Color</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">4</div><div class="cs-step-t">Dynamic title: Range("A1") = "P&L Report — " & Format(Date, "MMMM YYYY")</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">5</div><div class="cs-step-t">Export as PDF: "P&L_May_2026.pdf" saved to a specified folder automatically</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- A4 3-Statement -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('a4')">
+        <div class="vid-num num-a">29–30</div>
+        <div class="vcard-meta"><div class="vm-ep">Videos 29–30 · ~110 min total</div><div class="vm-title">3-statement financial model — the core of financial modelling</div>
+          <div class="vm-pills"><span class="pill">Income statement</span><span class="pill">Balance sheet</span><span class="pill">Cash flow</span><span class="pill">Linked statements</span><span class="pill fm-pill">💰 FM Core</span></div></div>
+        <div class="vcard-arrow" id="arr-a4">▾</div>
+    </div><div class="vcard-body" id="body-a4">
+      <div class="func-bar"><span class="func-tag">Assumptions sheet</span><span class="func-tag">Revenue drivers</span><span class="func-tag">EBITDA → PAT</span><span class="func-tag">BS balance check</span><span class="func-tag">Circular reference</span><span class="func-tag">Iterative calc</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video 29 — P&L & Balance Sheet (55 min)</div>
+          <div class="topic-group"><div class="tg-label">Structure & Income Statement</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ag"></span>Professional model layout: Cover, Assumptions, IS, BS, CF, Outputs sheets</div>
+            <div class="topic-row"><span class="ts-tag">08:00</span><span class="t-dot dot-ag"></span>Assumptions sheet: growth rates, margins, capex, working capital days</div>
+            <div class="topic-row"><span class="ts-tag">16:00</span><span class="t-dot dot-ag"></span>Income Statement: Revenue → Gross Profit → EBITDA → EBIT → PBT → PAT</div>
+            <div class="topic-row"><span class="ts-tag">28:00</span><span class="t-dot dot-ag"></span>Depreciation schedule linked to capex assumptions — PP&E rollforward</div>
+            <div class="topic-row"><span class="ts-tag">36:00</span><span class="t-dot dot-ag"></span>Balance Sheet: current assets, fixed assets, debt schedule, equity, retained earnings</div>
+            <div class="topic-row"><span class="ts-tag">48:00</span><span class="t-dot dot-ag"></span>Balance check: =IF(Assets=Liabilities+Equity, "✓ Balanced", "⚠ ERROR")</div>
+          </div>
+          <div class="vcol-head" style="margin-top:14px">Video 30 — Cash flow & linking (55 min)</div>
+          <div class="topic-group"><div class="tg-label">The most complex part — linking it all</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ag"></span>Indirect method CF: start from PAT, add back D&A, adjust working capital changes</div>
+            <div class="topic-row"><span class="ts-tag">26:00</span><span class="t-dot dot-ag"></span>Statement links: Net Income → Retained Earnings; Closing Cash → Balance Sheet</div>
+            <div class="topic-row"><span class="ts-tag">38:00</span><span class="t-dot dot-ag"></span>Circular reference (interest expense): enabling iterative calculation in Options</div>
+            <div class="topic-row"><span class="ts-tag">48:00</span><span class="t-dot dot-ag"></span>Model audit: colour coding — blue=input, black=formula, green=link convention</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Structure a professional 3-statement model from scratch</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Build a P&L driven entirely by assumption inputs</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Construct a balance sheet with automated retained earnings rollforward</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Build a cash flow statement using the indirect method</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Link all three statements so one assumption change flows everywhere</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Handle circular references from interest expense correctly</div>
+        </div>
+      </div>
+      <div class="fm-box"><div class="fm-box-icon">📈</div><div><div class="fm-box-title">The centrepiece of financial modelling</div><div class="fm-box-t">The 3-statement model is the foundation of all investment banking, PE, and corporate finance work. Every valuation and M&A analysis starts here. This is the single most-searched Excel finance topic — these two videos will be your highest-traffic content.</div></div></div>
+      <div class="cs-box cs-a"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-a">Case Study — Financial Modelling</span></div>
+        <div class="cs-title">SaaS startup "CloudTrack" — 3-year financial model</div>
+        <div class="cs-scenario">Full 3-statement model for a fictional B2B SaaS startup for FY2025–FY2027. Revenue driven by ARR growth, churn, and ARPU expansion. Includes SaaS-specific KPI dashboard.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-a">1</div><div class="cs-step-t">Revenue model: New ARR + Expansion ARR − Churned ARR = Closing ARR → MRR</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">2</div><div class="cs-step-t">P&L: COGS (hosting + support), Gross Profit, S&M, R&D, G&A, EBITDA, D&A, EBIT, Tax, PAT</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">3</div><div class="cs-step-t">Balance Sheet: AR (30-day DSO), capitalised dev costs, debt schedule, equity</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">4</div><div class="cs-step-t">Cash Flow Statement: closing cash links back to BS — balance check confirms ✓</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">5</div><div class="cs-step-t">SaaS KPI dashboard: CAC, LTV, LTV/CAC, Magic Number, Rule of 40 — all formula-driven</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- A5 DCF -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('a5')">
+        <div class="vid-num num-a">31</div>
+        <div class="vcard-meta"><div class="vm-ep">Video 31 · ~85 min</div><div class="vm-title">DCF valuation — what is a company worth?</div>
+          <div class="vm-pills"><span class="pill">FCFF</span><span class="pill">WACC / CAPM</span><span class="pill">Terminal value</span><span class="pill">Sensitivity table</span><span class="pill fm-pill">💰 FM</span></div></div>
+        <div class="vcard-arrow" id="arr-a5">▾</div>
+    </div><div class="vcard-body" id="body-a5">
+      <div class="func-bar"><span class="func-tag">FCFF = EBIT(1-t)+D&A-Capex-ΔNWC</span><span class="func-tag">WACC = Ke×E/(D+E) + Kd(1-t)×D/(D+E)</span><span class="func-tag">=NPV(wacc, fcff)</span><span class="func-tag">2-way Data Table</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video outline & timestamps</div>
+          <div class="topic-group"><div class="tg-label">00:00 — Valuation fundamentals</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ag"></span>What DCF is — intrinsic value vs market price philosophy</div>
+            <div class="topic-row"><span class="ts-tag">08:00</span><span class="t-dot dot-ag"></span>Free Cash Flow to Firm: EBIT(1−t) + D&A − Capex − ΔWorking Capital</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">16:00 — WACC calculation</div>
+            <div class="topic-row"><span class="ts-tag">16:00</span><span class="t-dot dot-ag"></span>Cost of equity: CAPM → Rf + β × Equity Risk Premium</div>
+            <div class="topic-row"><span class="ts-tag">24:00</span><span class="t-dot dot-ag"></span>Cost of debt: after-tax cost of borrowing</div>
+            <div class="topic-row"><span class="ts-tag">30:00</span><span class="t-dot dot-ag"></span>WACC: weighted average using market-value capital structure weights</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">36:00 — Valuation & sensitivity</div>
+            <div class="topic-row"><span class="ts-tag">36:00</span><span class="t-dot dot-ag"></span>Discount FCFF to PV using NPV function — sum to enterprise value</div>
+            <div class="topic-row"><span class="ts-tag">44:00</span><span class="t-dot dot-ag"></span>Terminal value: Gordon Growth Model vs Exit Multiple — compare both</div>
+            <div class="topic-row"><span class="ts-tag">52:00</span><span class="t-dot dot-ag"></span>Enterprise Value → Equity Value → Value per share bridge</div>
+            <div class="topic-row"><span class="ts-tag">60:00</span><span class="t-dot dot-ag"></span>2-way data table: WACC × terminal growth → equity value sensitivity grid</div>
+            <div class="topic-row"><span class="ts-tag">72:00</span><span class="t-dot dot-ag"></span>Bull / Base / Bear scenario summary with football field chart</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Calculate FCFF from a linked 3-statement model</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Build a WACC calculation using CAPM for cost of equity</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Calculate terminal value using Gordon Growth and Exit Multiple</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Bridge from Enterprise Value to Equity Value to per-share value</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Build a 2-way sensitivity table and football field valuation chart</div>
+        </div>
+      </div>
+      <div class="cs-box cs-a"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-a">Case Study — Financial Modelling</span></div>
+        <div class="cs-title">DCF valuation — "FreshBite" FMCG company</div>
+        <div class="cs-scenario">Value FreshBite, a fictional FMCG brand with ₹200 Cr revenue, 15% EBITDA margins, 12% p.a. growth. Is it worth ₹800 Cr or ₹1,200 Cr? Let the model decide.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-a">1</div><div class="cs-step-t">Pull FCFF Years 1–5 from the CloudTrack 3-statement model (Videos 29–30)</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">2</div><div class="cs-step-t">WACC: Rf=7%, ERP=6%, β=0.9, Kd=9%, D/E=30/70 → WACC = ~10.8%</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">3</div><div class="cs-step-t">Terminal value at 4% growth and 10x EV/EBITDA exit multiple — compare both outputs</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">4</div><div class="cs-step-t">2-way sensitivity: WACC (9–12%) vs Growth (3–6%) → implied equity value grid with colour scale</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">5</div><div class="cs-step-t">Football field chart: valuation range across DCF GGM, DCF Exit Multiple, comparable companies</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- A6 Scenario -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('a6')">
+        <div class="vid-num num-a">32</div>
+        <div class="vcard-meta"><div class="vm-ep">Video 32 · ~70 min</div><div class="vm-title">Scenario analysis, Goal Seek & Solver — decision modelling</div>
+          <div class="vm-pills"><span class="pill">Goal Seek</span><span class="pill">Scenario Manager</span><span class="pill">Solver</span><span class="pill">Data Tables</span><span class="pill fm-pill">💰 FM</span></div></div>
+        <div class="vcard-arrow" id="arr-a6">▾</div>
+    </div><div class="vcard-body" id="body-a6">
+      <div class="func-bar"><span class="func-tag">Data → What-If → Goal Seek</span><span class="func-tag">Data → What-If → Scenario Manager</span><span class="func-tag">Data → Solver</span><span class="func-tag">1-way Data Table</span><span class="func-tag">2-way Data Table</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video outline & timestamps</div>
+          <div class="topic-group"><div class="tg-label">00:00 — Goal Seek</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ag"></span>What Goal Seek does: reverse-engineer an input to reach a target output</div>
+            <div class="topic-row"><span class="ts-tag">06:00</span><span class="t-dot dot-ag"></span>Use case: what revenue growth do we need to hit ₹10 Cr PAT?</div>
+            <div class="topic-row"><span class="ts-tag">12:00</span><span class="t-dot dot-ag"></span>Limitation: only one variable at a time → leads into Solver</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">16:00 — Scenario Manager</div>
+            <div class="topic-row"><span class="ts-tag">16:00</span><span class="t-dot dot-ag"></span>Create and save Base, Bull, Bear scenarios with multiple input changes</div>
+            <div class="topic-row"><span class="ts-tag">26:00</span><span class="t-dot dot-ag"></span>Scenario Summary Report: auto-generated comparison table</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">34:00 — Solver & Data Tables</div>
+            <div class="topic-row"><span class="ts-tag">34:00</span><span class="t-dot dot-ag"></span>Enabling Solver add-in; objective, variables, constraints setup</div>
+            <div class="topic-row"><span class="ts-tag">44:00</span><span class="t-dot dot-ag"></span>Product mix optimisation: maximise profit subject to resource constraints</div>
+            <div class="topic-row"><span class="ts-tag">56:00</span><span class="t-dot dot-ag"></span>Data tables: 1-way and 2-way sensitivity grids for any model output</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Use Goal Seek to back-solve for any required input</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Save and present Base/Bull/Bear scenarios in one model</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Set up Solver for linear and non-linear optimisation</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Build 1-way and 2-way data tables for sensitivity grids</div>
+        </div>
+      </div>
+      <div class="cs-box cs-a"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-a">Case Study — Financial Modelling</span></div>
+        <div class="cs-title">Break-even & product mix optimisation</div>
+        <div class="cs-scenario">A manufacturer makes 3 products with different margins. Find the optimal production mix to maximise total profit without exceeding 8,000 machine hours or 6,000 labour hours.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-a">1</div><div class="cs-step-t">Goal Seek: what selling price for Product A hits a 20% gross margin?</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">2</div><div class="cs-step-t">Scenario Manager: save Base, Bull (10% price increase), Bear (demand recession) — comparison report</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">3</div><div class="cs-step-t">Solver: maximise total contribution margin; variables = units of A, B, C; constraints = hours limits</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">4</div><div class="cs-step-t">2-way data table: Price of A (rows) × Volume of B (cols) → Total Profit grid with colour scale</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- A7 Capstone -->
+    <div class="vcard"><div class="vcard-head" onclick="toggle('a7')">
+        <div class="vid-num num-a">33</div>
+        <div class="vcard-meta"><div class="vm-ep">Video 33 · ~110 min</div><div class="vm-title">Capstone — executive dashboard, full build from scratch</div>
+          <div class="vm-pills"><span class="pill">Dynamic charts</span><span class="pill">KPI cards</span><span class="pill">Slicer navigation</span><span class="pill">Sheet hyperlinks</span><span class="pill">Print & PDF</span></div></div>
+        <div class="vcard-arrow" id="arr-a7">▾</div>
+    </div><div class="vcard-body" id="body-a7">
+      <div class="func-bar"><span class="func-tag">Slicer-linked charts</span><span class="func-tag">Camera Tool</span><span class="func-tag">Hyperlink navigation</span><span class="func-tag">No gridlines</span><span class="func-tag">Theme colours</span><span class="func-tag">Export PDF</span></div>
+      <div class="vbody-grid">
+        <div class="vb-col"><div class="vcol-head">Video outline & timestamps</div>
+          <div class="topic-group"><div class="tg-label">00:00 — Planning</div>
+            <div class="topic-row"><span class="ts-tag">00:00</span><span class="t-dot dot-ag"></span>What makes a great dashboard: audience, key questions, visual hierarchy</div>
+            <div class="topic-row"><span class="ts-tag">08:00</span><span class="t-dot dot-ag"></span>Wireframing on paper before touching Excel — the professional approach</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">14:00 — Data layer</div>
+            <div class="topic-row"><span class="ts-tag">14:00</span><span class="t-dot dot-ag"></span>Separate hidden data layer — all calculations here, nothing on the display sheet</div>
+            <div class="topic-row"><span class="ts-tag">22:00</span><span class="t-dot dot-ag"></span>Dynamic named ranges as chart data sources</div>
+          </div>
+          <div class="topic-group"><div class="tg-label">30:00 — Building the dashboard</div>
+            <div class="topic-row"><span class="ts-tag">30:00</span><span class="t-dot dot-ag"></span>KPI cards: Revenue, Gross Margin %, Headcount, Cash — with vs-target indicators</div>
+            <div class="topic-row"><span class="ts-tag">42:00</span><span class="t-dot dot-ag"></span>Combo chart: monthly revenue bars + 3-month rolling average line</div>
+            <div class="topic-row"><span class="ts-tag">54:00</span><span class="t-dot dot-ag"></span>Regional performance table and product mix donut chart</div>
+            <div class="topic-row"><span class="ts-tag">66:00</span><span class="t-dot dot-ag"></span>Slicer panel (Year / Quarter / Region) connected to all visuals</div>
+            <div class="topic-row"><span class="ts-tag">78:00</span><span class="t-dot dot-ag"></span>Navigation bar: shape buttons with hyperlinks between dashboard sheets</div>
+            <div class="topic-row"><span class="ts-tag">88:00</span><span class="t-dot dot-ag"></span>Design polish: no gridlines, theme palette, aligned elements, remove clutter</div>
+            <div class="topic-row"><span class="ts-tag">96:00</span><span class="t-dot dot-ag"></span>Sheet protection keeping slicers interactive; export as branded PDF</div>
+          </div>
+        </div>
+        <div class="vb-col"><div class="vcol-head">Learning outcomes</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Plan and wireframe a professional dashboard before building</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Separate data layer from display layer — key to maintainable dashboards</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Build KPI cards, trend charts, and category charts connected to slicers</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Add multi-sheet navigation with shape-based hyperlinks</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Apply professional design: alignment, colour theme, no clutter</div>
+          <div class="outcome-row"><span class="ok ok-a">✓</span>Protect, finalise, and export the dashboard as a shareable PDF</div>
+        </div>
+      </div>
+      <div class="cs-box cs-a"><div class="cs-header"><span class="cs-ico">💼</span><span class="cs-label-txt csl-a">Case Study — Capstone Project</span></div>
+        <div class="cs-title">CEO business performance dashboard — "VentureX"</div>
+        <div class="cs-scenario">Full interactive CEO dashboard for fictional company VentureX — Revenue, Gross Margin, Headcount, Cash, Regional Performance, and Product Mix all in one view. Every skill from all 33 videos used at least once.</div>
+        <div class="cs-steps">
+          <div class="cs-step"><div class="cs-step-n sn-a">1</div><div class="cs-step-t">Data layer: transactions table, headcount table, cash flow table — all as Excel Tables with named ranges</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">2</div><div class="cs-step-t">KPI row: Revenue YTD, Gross Margin %, Headcount, Cash Balance — each with vs-target colour indicator</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">3</div><div class="cs-step-t">Revenue trend: combo chart — monthly bars + 3-month rolling average line (dual series)</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">4</div><div class="cs-step-t">Regional heatmap table with conditional formatting colour scale by state performance</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">5</div><div class="cs-step-t">Product mix donut + Top 5 customers bar chart (dynamic Top-N using LARGE + INDEX MATCH)</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">6</div><div class="cs-step-t">Slicer panel: Year / Quarter / Region — all 4 pivot-driven visuals connected simultaneously</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">7</div><div class="cs-step-t">Navigation bar: Dashboard | P&L Detail | Regional Drill-down | Financial Model tabs</div></div>
+          <div class="cs-step"><div class="cs-step-n sn-a">8</div><div class="cs-step-t">Final polish: remove gridlines, lock formula cells, export branded "VentureX_Dashboard.pdf"</div></div>
+        </div>
+      </div>
+    </div></div>
+  </div><!-- /sec-a -->
+
+  <div class="footer-area">
+    Excel Mastery · Complete Course Roadmap · Basics · Intermediate · Advanced · Financial Modelling
+  </div>
+</div>
+
+<script>
+function showPart(p) {
+  ['b','i','a'].forEach(x => {
+    document.getElementById('sec-'+x).classList.toggle('active', x===p);
+  });
+  const phases = {b:'', i:'phase-inter', a:'phase-adv'};
+  const scene = document.getElementById('blobScene');
+  scene.className = 'blob-scene ' + phases[p];
+  const btns = document.querySelectorAll('.pnav-btn');
+  const classes = {b:'active-b', i:'active-i', a:'active-a'};
+  const order = ['b','i','a'];
+  btns.forEach((btn, idx) => {
+    btn.className = 'pnav-btn';
+    if (order[idx] === p) btn.classList.add(classes[p]);
+  });
+  window.scrollTo({top: 0, behavior:'smooth'});
+}
+
+function toggle(id) {
+  const body = document.getElementById('body-'+id);
+  const arr = document.getElementById('arr-'+id);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  if (arr) arr.classList.toggle('open', !isOpen);
+}
+</script>
+</body>
+</html>
